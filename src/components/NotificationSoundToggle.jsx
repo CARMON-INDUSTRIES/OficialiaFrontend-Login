@@ -23,6 +23,7 @@ export default function NotificationSoundToggle() {
     <button
       type="button"
       aria-label={label}
+      data-tour="sound"
       title={label}
       onClick={() => {
         setNotificationSoundsEnabled(!enabled);

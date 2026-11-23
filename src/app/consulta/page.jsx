@@ -1,13 +1,5 @@
-import Layout from "@/components/Layout";
-import Consulta from "@/components/Consulta";
+import VersionScreen from "@/components/VersionScreen";
 
-const ConsultaPage = () => {
-  return (
-    
-      <Consulta />
-    
-  );
-};
-
-export default ConsultaPage;
-
+export default function Page() {
+  return <VersionScreen screen="consulta" />;
+}

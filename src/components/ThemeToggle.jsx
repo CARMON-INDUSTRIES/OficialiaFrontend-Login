@@ -2,12 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useSystemVersion } from "./SystemVersionProvider";
 import { Moon, Sun } from "lucide-react";
 
 const themeKey = "municipal-theme";
 
 export default function ThemeToggle() {
   const pathname = usePathname();
+  const { user } = useSystemVersion();
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
@@ -19,9 +21,9 @@ export default function ThemeToggle() {
     sync();
     window.addEventListener("storage", sync);
     return () => window.removeEventListener("storage", sync);
-  }, []);
+  }, [user]);
 
-  if (pathname === "/" || pathname === "/login") return null;
+  if (!user || pathname === "/" || pathname === "/login") return null;
 
   const label = dark ? "Activar modo claro" : "Activar modo oscuro";
   const Icon = dark ? Sun : Moon;
@@ -29,6 +31,7 @@ export default function ThemeToggle() {
   return (
     <button
       type="button"
+      data-tour="theme"
       title={label}
       aria-label={label}
       onClick={() => {

@@ -4,12 +4,14 @@ import { playNotificationSound } from "@/lib/notificationSounds";
 
 import { motion } from "framer-motion";
 import { useState, useEffect } from "react";
-import DetalleNotificacion from "./DetalleNotificacion";
+import DetalleModal from "./DetalleModal";
+import { useSystemVersion } from "./SystemVersionProvider";
 import Respuesta from "./Respuesta"; 
 
 import { jwtDecode } from "jwt-decode";
 
 export default function Buzon() {
+  const { secretaria } = useSystemVersion();
   const [notificaciones, setNotificaciones] = useState([]);
   const [nuevaNotificacion, setNuevaNotificacion] = useState(false);
   const [selectedRecord, setSelectedRecord] = useState(null);
@@ -81,7 +83,10 @@ export default function Buzon() {
             calle: item.calle,
             telefono: item.telefono,
             asunto: item.asunto,
-            fecha: new Date(item.fecha).toLocaleDateString("es-MX"),
+            fecha: item.fecha,
+            fechaTerminacion: item.fechaTerminacion,
+            observaciones: item.observaciones,
+            respuestaCorrecta: item.respuestaCorrecta,
             estado: item.statusDescripcion,
             comunidad: item.comunidad,
             area: item.area,
@@ -156,7 +161,7 @@ export default function Buzon() {
           initial={{ y: -50, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.8, ease: "easeOut" }}
-          className="municipal-title"
+          data-tour="inbox" className="municipal-title"
         >
           Buzón de entrada
         </motion.h1>
@@ -180,10 +185,10 @@ export default function Buzon() {
                 )}`}
               >
                 <div className="text-center md:text-left">
-                  <p className="text-lg font-semibold">{notif.asunto}</p>
-                  <p className="text-gray-700">{notif.remitente}</p>
+                  <p className="text-lg font-semibold">{secretaria ? notif.asunto : notif.remitente}</p>
+                  <p className="text-gray-700">{secretaria ? notif.remitente : notif.asunto}</p>
                   <p className="text-sm text-gray-500">
-                    {notif.fecha} -{" "}
+                    {new Date(notif.fecha).toLocaleDateString("es-MX")} -{" "}
                     <span className="font-bold">{notif.estado}</span>
                   </p>
                 </div>
@@ -213,7 +218,7 @@ export default function Buzon() {
   
       {/* Modales */}
       {selectedRecord && (
-        <DetalleNotificacion
+        <DetalleModal
           selectedRecord={selectedRecord}
           closeModal={() => setSelectedRecord(null)}
         />

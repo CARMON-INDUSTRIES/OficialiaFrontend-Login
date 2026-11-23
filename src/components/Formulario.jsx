@@ -3,6 +3,7 @@ import { apiBase } from "@/lib/apiBase";
 import React, { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import Select from "react-select";
+import { useSystemVersion } from "./SystemVersionProvider";
 import axios from "axios";
 import { jwtDecode } from "jwt-decode";
 import Swal from "sweetalert2";
@@ -11,8 +12,8 @@ import { buttonClass, fieldClass, selectStyles } from "./OficioFields";
 
 const Formulario = () => {
   const router = useRouter();
+  const { secretaria } = useSystemVersion();
   const dependenciaEdited = useRef(false);
-  const [areasDestino, setAreasDestino] = useState([]);
   const [comunidades, setComunidades] = useState([]);
   const [importancia, setImportancias] = useState([]);
   const [area, setAreas] = useState([]);
@@ -26,6 +27,9 @@ const Formulario = () => {
     dependencia: "",
     comunidad: "",
     destinatario: "",
+    remitente: "",
+    cargoRemitente: "",
+    cargoDestinatario: "",
     tipoDocumento: "",
     calle: "",
     telefono: "",
@@ -43,7 +47,14 @@ const Formulario = () => {
     if (!token) {
       router.push("/login");
     }
-  
+
+    if (!secretaria) {
+      setFormData((previous) => ({
+        ...previous,
+        folio: previous.folio || String(Math.floor(10000 + Math.random() * 90000)),
+      }));
+    }
+
     const fetchData = async () => {
       try {
         const [comResp, areasResp, impResp, statusResp] = await Promise.all([
@@ -64,7 +75,7 @@ const Formulario = () => {
             { headers: { Authorization: `Bearer ${token}` } }
           ),
         ]);
-  
+
         setComunidades(comResp.data);
         setAreas(areasResp.data);
         setImportancias(impResp.data);
@@ -73,12 +84,13 @@ const Formulario = () => {
         console.error("Error al obtener datos:", error);
       }
     };
-  
+
     fetchData();
-  }, [router]); 
-  
+  }, [router, secretaria]);
+
 
   useEffect(() => {
+    if (!secretaria) return;
     const token = localStorage.getItem("token");
     if (!token) return;
     const controller = new AbortController();
@@ -113,7 +125,7 @@ const Formulario = () => {
 
     loadDependencia();
     return () => controller.abort();
-  }, []);
+  }, [secretaria]);
 
   const handleFileChange = (event) => {
     setFile(event.target.files[0]);
@@ -175,9 +187,9 @@ const Formulario = () => {
         {
           ...formData,
           folio: Number(formData.folio),
-          remitente: "",
-          cargoRemitente: "",
-          cargoDestinatario: "",
+          remitente: secretaria ? "" : formData.remitente,
+          cargoRemitente: secretaria ? "" : formData.cargoRemitente,
+          cargoDestinatario: secretaria ? "" : formData.cargoDestinatario,
           fechaTerminacion: formData.fechaTerminacion || null,
         },
         {
@@ -220,7 +232,7 @@ const Formulario = () => {
     <div className="mx-auto w-full max-w-4xl rounded-xl border border-[#dedede] bg-[#ffffff] text-[#262626]">
       <header className="rounded-t-xl border-b border-[#BC995B] bg-[#691B31] px-5 py-6 sm:px-8">
         <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">Registrar oficio</h1>
-        <p className="mt-1 text-base text-white/90">Recepción de oficios · Secretaría Municipal</p>
+        <p className="mt-1 text-base text-white/90">{secretaria ? "Recepción de oficios · Secretaría Municipal" : "Registro de correspondencia · Oficialía de Partes"}</p>
       </header>
       <form onSubmit={handleSubmit} className="px-5 sm:px-8">
         <section className="border-b border-[#dedede] py-6">
@@ -230,15 +242,17 @@ const Formulario = () => {
               <label htmlFor="folio" className="mb-1.5 block text-base font-semibold">Folio</label>
               <input
                 type="number"
+                data-tour="record-folio"
                 id="folio"
                 name="folio"
+                readOnly={!secretaria}
                 value={formData.folio}
                 onChange={handleChange}
                 min={1}
                 max={2147483647}
                 step={1}
                 required
-                className={fieldClass}
+                className={fieldClass + " read-only:bg-gray-100"}
               />
             </div>
             <div className="min-w-0">
@@ -256,6 +270,25 @@ const Formulario = () => {
                 className={fieldClass}
               />
             </div>
+            {!secretaria && (
+              <>
+                <div className="min-w-0">
+                  <label htmlFor="remitente" className="mb-1.5 block font-semibold">Remitente</label>
+                  <input id="remitente" name="remitente" value={formData.remitente} onChange={handleChange}
+                    required={true} className={fieldClass} />
+                </div>
+                <div className="min-w-0">
+                  <label htmlFor="cargoRemitente" className="mb-1.5 block font-semibold">Cargo del remitente</label>
+                  <input id="cargoRemitente" name="cargoRemitente" value={formData.cargoRemitente} onChange={handleChange}
+                    required={false} className={fieldClass} />
+                </div>
+                <div className="min-w-0">
+                  <label htmlFor="cargoDestinatario" className="mb-1.5 block font-semibold">Cargo del destinatario</label>
+                  <input id="cargoDestinatario" name="cargoDestinatario" value={formData.cargoDestinatario} onChange={handleChange}
+                    required={false} className={fieldClass} />
+                </div>
+              </>
+            )}
             <div className="min-w-0">
               <label htmlFor="destinatario" className="mb-1.5 block text-base font-semibold">Destinatario</label>
               <input
@@ -268,6 +301,8 @@ const Formulario = () => {
                 className={fieldClass}
               />
             </div>
+            {secretaria && (
+              <>
             <div className="min-w-0">
               <label htmlFor="tipoDocumento" className="mb-1.5 block text-base font-semibold">Tipo de documento</label>
               <input id="tipoDocumento" name="tipoDocumento" type="text" maxLength={100}
@@ -283,6 +318,8 @@ const Formulario = () => {
               <input id="telefono" name="telefono" type="tel" maxLength={50}
                 value={formData.telefono} onChange={handleChange} className={fieldClass} />
             </div>
+              </>
+            )}
             <div className="min-w-0 sm:col-span-2">
               <label htmlFor="asunto" className="mb-1.5 block text-base font-semibold">Asunto</label>
               <input

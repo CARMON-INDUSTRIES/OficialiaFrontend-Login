@@ -1,6 +1,7 @@
 "use client";
 
 import { apiBase } from "@/lib/apiBase";
+import { useSystemVersion } from "./SystemVersionProvider";
 import { useState } from "react";
 import axios from "axios";
 import { OficioDialog, OficioSection } from "./OficioDialog";
@@ -30,6 +31,7 @@ function Attachment({ url, children }) {
 }
 
 export default function DetalleModal({ selectedRecord: record, closeModal }) {
+  const { secretaria } = useSystemVersion();
   const [response, setResponse] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -59,10 +61,17 @@ export default function DetalleModal({ selectedRecord: record, closeModal }) {
         <dl className="col-span-full grid gap-4 sm:grid-cols-2">
           <Detail label="Folio" value={record.folio} />
           <Detail label="Dependencia" value={record.dependencia} />
+          {!secretaria && <>
+            <Detail label="Remitente" value={record.remitente} />
+            <Detail label="Cargo del remitente" value={record.cargoRemitente} />
+            <Detail label="Cargo del destinatario" value={record.cargoDestinatario} />
+          </>}
           <Detail label="Destinatario" value={record.destinatario} />
+          {secretaria && <>
           <Detail label="Tipo de documento" value={record.tipoDocumento} />
           <Detail label="Calle" value={record.calle} />
           <Detail label="Teléfono" value={record.telefono} />
+          </>}
           <Detail label="Asunto" value={record.asunto} wide />
         </dl>
       </OficioSection>

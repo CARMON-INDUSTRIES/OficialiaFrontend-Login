@@ -291,6 +291,8 @@ const Roles = () => {
 
       {/* 🔹 Botón flotante para agregar usuario */}
       <button
+        data-tour="create-user"
+        aria-label="Crear usuario"
         onClick={() => setIsRegisterOpen(true)}
         className="fixed bottom-24 right-6 bg-[#621132] text-white p-4 rounded-full shadow-lg hover:bg-[#891b45] transition transform hover:scale-110"
       >

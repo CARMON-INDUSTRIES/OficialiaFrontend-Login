@@ -1,9 +1,5 @@
-// src/app/register/page.jsx
-import React from "react";
-import Register from "@/components/Register"; 
+import VersionScreen from "@/components/VersionScreen";
 
-const RegisterPage = () => {
-  return <Register />;
-};
-
-export default RegisterPage;
+export default function Page() {
+  return <VersionScreen screen="register" />;
+}

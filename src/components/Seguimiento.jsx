@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
+import { useSystemVersion } from "./SystemVersionProvider";
 import { apiBase } from "@/lib/apiBase";
 import { OficioDialog, OficioSection } from "./OficioDialog";
 
@@ -21,6 +22,7 @@ function Attachment({ url, children }) {
 }
 
 export default function Seguimiento() {
+  const { secretaria } = useSystemVersion();
   const [records, setRecords] = useState([]);
   const [selectedId, setSelectedId] = useState(null);
   const [query, setQuery] = useState("");
@@ -75,7 +77,7 @@ export default function Seguimiento() {
       <div className="flex flex-wrap items-end gap-3">
         <label className="grid w-full max-w-lg gap-1 font-semibold">
           Buscar oficio
-          <input type="search" value={query} onChange={(event) => setQuery(event.target.value)}
+          <input data-tour="tracking-search" type="search" value={query} onChange={(event) => setQuery(event.target.value)}
             placeholder="Folio, asunto, dirección o estado"
             className="min-h-11 rounded-md border bg-white px-3 font-normal" />
         </label>
@@ -129,6 +131,7 @@ export default function Seguimiento() {
               ["Folio", selected.folio], ["Fecha de registro", date(selected.fecha)],
               ["Fecha de envío", dateTime(selected.fechaEnvio)],
               ["Tipo de documento", selected.tipoDocumento], ["Calle", selected.calle], ["Teléfono", selected.telefono],
+              ...(!secretaria ? [["Remitente", selected.remitente], ["Cargo del remitente", selected.cargoRemitente], ["Cargo del destinatario", selected.cargoDestinatario]] : []),
               ["Dependencia", selected.dependencia], ["Destinatario", selected.destinatario],
               ["Comunidad", selected.comunidadDescripcion], ["Importancia", selected.importanciaDescripcion],
               ["Fecha de terminación", date(selected.fechaTerminacion)],

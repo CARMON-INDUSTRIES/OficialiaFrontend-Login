@@ -1,12 +1,5 @@
-import Layout from "@/components/Layout";
-import Buzon from "@/components/Buzon";
+import VersionScreen from "@/components/VersionScreen";
 
-const BuzonPage = () => {
-  return (
-    <Layout>
-      <Buzon />
-    </Layout>
-  );
-};
-
-export default BuzonPage;
+export default function Page() {
+  return <VersionScreen screen="buzon" />;
+}

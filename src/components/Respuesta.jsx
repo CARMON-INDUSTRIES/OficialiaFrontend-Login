@@ -195,23 +195,16 @@ const handleChangeStatus = async () => {
   };
 
   return (
-    <motion.div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50">
-      <motion.div className="bg-white p-6 rounded-xl border border-[#ded3cf] w-full max-w-md relative">
-        <div className="flex justify-center mb-4">
-          <img
-            src="/images/Respuesta.png"
-            alt="Respuesta"
-            className="mx-auto w-24 h-24 object-contain"
-          />
-        </div>
-
-        <h2 className="text-2xl text-center text-[#691B31] font-bold">
-          RESPUESTA
-        </h2>
+    <motion.div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50 p-4">
+      <motion.div role="dialog" aria-modal="true" aria-label="Responder oficio"
+        className="relative max-h-[calc(100dvh-2rem)] w-full max-w-lg overflow-y-auto rounded-xl border border-[#dedede] bg-white p-6">
+<header className="-mx-6 -mt-6 mb-5 border-b border-[#BC995B] bg-[#691B31] px-6 py-4">
+          <h2 className="text-2xl font-semibold text-white">Responder oficio</h2>
+        </header>
         <div className="bg-gray-100 p-4 rounded-md">
           <p><strong> Remitente:</strong> {selectedRecord.remitente}</p>
           <p><strong> Asunto:</strong> {selectedRecord.asunto}</p>
-          <p><strong> Fecha:</strong> {selectedRecord.fecha}</p>
+          <p><strong> Fecha:</strong> {new Date(selectedRecord.fecha).toLocaleDateString("es-MX")}</p>
           <p><strong> Estatus Actual:</strong> {selectedRecord.statusDescripcion}</p>
         </div>
 
@@ -276,14 +269,14 @@ const handleChangeStatus = async () => {
 
         <div className="flex gap-4 mt-6 justify-center">
           <button
-            className="bg-red-500 text-white px-5 py-2 rounded transition duration-200 transform hover:scale-105 focus:ring-2 focus:ring-red-700"
+            className="municipal-secondary"
             onClick={closeModal}
             disabled={loading}
           >
             Cancelar
           </button>
           <button
-            className="bg-green-500 text-white px-5 py-2 rounded transition duration-200 transform hover:scale-105 focus:ring-2 focus:ring-green-700"
+            className="municipal-primary"
             onClick={enviarRespuesta}
             disabled={loading}
           >

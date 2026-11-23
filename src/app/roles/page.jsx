@@ -1,12 +1,5 @@
-import Layout from "@/components/Layout";
-import Roles from "@/components/Roles";
+import VersionScreen from "@/components/VersionScreen";
 
-const RolesPage = () => {
-  return (
-    <Layout>
-      <Roles />
-    </Layout>
-  );
-};
-
-export default RolesPage;
+export default function Page() {
+  return <VersionScreen screen="roles" />;
+}

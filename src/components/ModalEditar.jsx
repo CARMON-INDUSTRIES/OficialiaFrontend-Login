@@ -1,6 +1,7 @@
 "use client";
 
 import Select from "react-select";
+import { useSystemVersion } from "./SystemVersionProvider";
 import { fieldClass, selectStyles } from "./OficioFields";
 import { OficioDialog, OficioSection } from "./OficioDialog";
 
@@ -8,6 +9,7 @@ export default function ModalEditar({
   showEditModal, closeModal, selectedRecord, comunidades, areas, importancias, status,
   handleChange, setEditData, handleEditSubmit, editData, canEditIdentification, error, isSaving,
 }) {
+  const { secretaria } = useSystemVersion();
   if (!showEditModal || !selectedRecord) return null;
 
   const input = (name, label, { type = "text", readOnly = false, required = false, wide = false, maxLength } = {}) => (
@@ -74,10 +76,17 @@ export default function ModalEditar({
           <OficioSection title="Identificación del oficio">
             {input("folio", "Folio", { readOnly: true })}
             {input("dependencia", "Dependencia")}
+            {!secretaria && <>
+              {input("remitente", "Remitente", { required: true })}
+              {input("cargoRemitente", "Cargo del remitente")}
+              {input("cargoDestinatario", "Cargo del destinatario")}
+            </>}
             {input("destinatario", "Destinatario", { required: true })}
+            {secretaria && <>
             {input("tipoDocumento", "Tipo de documento", { maxLength: 100 })}
             {input("calle", "Calle", { maxLength: 250 })}
             {input("telefono", "Teléfono", { type: "tel", maxLength: 50 })}
+            </>}
             {input("asunto", "Asunto", { wide: true, required: true })}
           </OficioSection>
         )}

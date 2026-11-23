@@ -1,5 +1,6 @@
 import { Source_Sans_3 } from 'next/font/google';
 import './globals.css';
+import { SystemVersionProvider } from "@/components/SystemVersionProvider";
 import ThemeToggle from '@/components/ThemeToggle';
 import AddUserClickContextProvider from '@/contexts/AddUserClickContext';
 import AddUserContextProvider from '@/contexts/AddUserContext';
@@ -20,6 +21,7 @@ export default function RootLayout({ children }) {
         <title>Secretaría Municipal · Registro de oficios</title>
       </head>
       <body className={sourceSans.className}>
+        <SystemVersionProvider>
         <ThemeToggle />
         <NotificacionesProvider>
           <NotificacionGlobal /> {/* Notificación visible en todas las vistas */}
@@ -29,6 +31,7 @@ export default function RootLayout({ children }) {
             </AddUserContextProvider>
           </AddUserClickContextProvider>
         </NotificacionesProvider>
+        </SystemVersionProvider>
       </body>
     </html>
   );

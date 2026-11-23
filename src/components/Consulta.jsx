@@ -359,6 +359,7 @@ const [lastStatus, setLastStatus] = useState([]);
             <label className="grid w-full max-w-md gap-1 text-sm font-semibold">
               Buscar oficios
               <input
+                data-tour="record-search"
                 type="search"
                 placeholder="Folio, asunto, estado o comunidad"
                 className="min-h-11 rounded-md border bg-white px-3 font-normal"
@@ -436,12 +437,12 @@ const [lastStatus, setLastStatus] = useState([]);
             )}
           </div>
           {recordsError && <p role="alert" className="mt-3 text-red-800">{recordsError}</p>}
-          <div className="municipal-table" tabIndex={0} aria-label="Oficios registrados">
+          <div data-tour="record-table" className="municipal-table" tabIndex={0} aria-label="Oficios registrados">
             <table className="min-w-full bg-white">
               <thead className="sticky top-0 z-10">
                 <tr>
                   <th className="px-3 py-3">
-                    <input type="checkbox" aria-label="Seleccionar todos los oficios visibles"
+                    <input data-tour="record-selection" type="checkbox" aria-label="Seleccionar todos los oficios visibles"
                       checked={allVisibleSelected}
                       ref={(input) => { if (input) input.indeterminate = selectedRecords.length > 0 && !allVisibleSelected; }}
                       disabled={busy || !filteredRecords.length}
@@ -496,7 +497,7 @@ const [lastStatus, setLastStatus] = useState([]);
                       </button>
                       <button
                         className="text-blue-500 hover:underline"
-                        aria-label="Ver oficio"
+                        data-tour="record-details" aria-label="Ver oficio"
                         onClick={() => handleView(record)}
                       >
                         <FaEye aria-hidden="true" />

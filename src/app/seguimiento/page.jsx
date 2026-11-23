@@ -1,6 +1,5 @@
-import Layout from "@/components/Layout";
-import Seguimiento from "@/components/Seguimiento";
+import VersionScreen from "@/components/VersionScreen";
 
-export default function SeguimientoPage() {
-  return <Layout><Seguimiento /></Layout>;
+export default function Page() {
+  return <VersionScreen screen="seguimiento" />;
 }

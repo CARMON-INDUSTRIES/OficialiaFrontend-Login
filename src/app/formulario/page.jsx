@@ -1,12 +1,5 @@
-import Layout from "@/components/Layout";
-import Formulario from "@/components/Formulario";
+import VersionScreen from "@/components/VersionScreen";
 
-const FormPage = () => {
-  return (
-    <Layout>
-      <Formulario />
-    </Layout>
-  );
-};
-
-export default FormPage;
+export default function Page() {
+  return <VersionScreen screen="formulario" />;
+}

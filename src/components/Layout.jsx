@@ -1,6 +1,7 @@
 "use client";
 import { loadCurrentUser, getCachedUser, clearCurrentUser } from "@/lib/currentUser";
 import Link from "next/link";
+import { useSystemVersion } from "./SystemVersionProvider";
 import NotificationSoundToggle from "./NotificationSoundToggle";
 import SystemTour, { restartSystemTour } from "./SystemTour";
 import { usePathname, useRouter } from "next/navigation";
@@ -30,6 +31,8 @@ const decodeToken = (token) => {
 
 const Layout = ({ children }) => {
   const router = useRouter();
+  const { secretaria } = useSystemVersion();
+  const systemName = secretaria ? "Secretaría Municipal" : "Oficialía de Partes";
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
   const [tourVersion, setTourVersion] = useState(0);
@@ -98,7 +101,7 @@ const Layout = ({ children }) => {
   const tourRole = isSuperAdmin ? "SuperAdmin" : isAdmin ? "Admin" : isUser ? "User" : null;
 
   const showTutorial = () => {
-    const firstPage = restartSystemTour(userId, tourRole);
+    const firstPage = restartSystemTour(userId, tourRole, secretaria);
     setTourVersion((version) => version + 1);
     setIsOpen(false);
     if (pathname !== firstPage) router.push(firstPage);
@@ -119,7 +122,7 @@ const Layout = ({ children }) => {
   return (
     <div className="municipal-workspace">
       <header className="municipal-topbar">
-        <span>Secretaría Municipal</span>
+        <span>{systemName}</span>
         <button type="button" aria-controls="municipal-sidebar" aria-expanded={isOpen}
           onClick={() => setIsOpen(!isOpen)}>
           {isOpen ? <FaTimes /> : <FaBars />} Menú
@@ -128,7 +131,7 @@ const Layout = ({ children }) => {
       <aside id="municipal-sidebar" className="municipal-sidebar" data-open={isOpen}>
         <div className="municipal-brand">
           <span>Tula de Allende</span>
-          <strong>Secretaría Municipal</strong>
+          <strong>{systemName}</strong>
         </div>
         <nav aria-label="Navegación principal">
           {links.map(({ href, label, Icon }) => (
@@ -150,7 +153,7 @@ const Layout = ({ children }) => {
       </aside>
       <main className="municipal-content">
         {userId && tourRole && (
-          <SystemTour key={userId + ":" + tourRole + ":" + tourVersion} userId={userId} role={tourRole}
+          <SystemTour key={userId + ":" + tourRole + ":" + tourVersion} userId={userId} role={tourRole} secretaria={secretaria}
             pathname={pathname} navigate={(path) => router.push(path)} />
         )}
         {children}

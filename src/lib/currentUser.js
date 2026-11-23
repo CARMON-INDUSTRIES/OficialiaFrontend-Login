@@ -10,7 +10,7 @@ export function cacheCurrentUser(token, user) {
 }
 
 export function getCachedUser(token) {
-  return cached?.token === token && cached.expires > Date.now() ? cached.user : null;
+  return cached?.token === token && Object.hasOwn(cached.user, "areaId") && cached.expires > Date.now() ? cached.user : null;
 }
 
 export function clearCurrentUser() {
