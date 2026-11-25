@@ -105,7 +105,7 @@ for (const secretaria of [true, false]) {
     assert.equal(html.includes('name="' + name + '"'), !secretaria, name);
   }
   const folio = html.match(/<input[^>]*name="folio"[^>]*>/)[0];
-  assert.equal(folio.includes('readonly=""'), !secretaria);
+  assert.equal(folio.includes('readonly=""'), false);
   for (const name of ["tipoDocumento", "calle", "telefono"]) {
     assert.equal(html.includes('name="' + name + '"'), secretaria);
   }

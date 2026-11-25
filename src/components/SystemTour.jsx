@@ -173,7 +173,7 @@ export default function SystemTour({ userId, role, secretaria, pathname, navigat
   const text = geometry?.emptyDetails && onStepPage && current === detalle
     ? "Aquí aparecerán tus oficios. Cuando haya registros, el icono del ojo abrirá los detalles y el botón PDF descargará su ficha."
     : !secretaria && current === captura
-      ? "El folio se completa automáticamente. Captura remitente, cargos, destinatario y asunto, elige las áreas de destino y adjunta el documento antes de guardar."
+      ? "Captura manualmente el folio, remitente, cargos, destinatario y asunto, elige las áreas de destino y adjunta el documento antes de guardar."
       : current.text;
 
   return createPortal(

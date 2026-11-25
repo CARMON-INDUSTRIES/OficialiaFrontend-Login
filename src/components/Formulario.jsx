@@ -48,13 +48,6 @@ const Formulario = () => {
       router.push("/login");
     }
 
-    if (!secretaria) {
-      setFormData((previous) => ({
-        ...previous,
-        folio: previous.folio || String(Math.floor(10000 + Math.random() * 90000)),
-      }));
-    }
-
     const fetchData = async () => {
       try {
         const [comResp, areasResp, impResp, statusResp] = await Promise.all([
@@ -245,14 +238,13 @@ const Formulario = () => {
                 data-tour="record-folio"
                 id="folio"
                 name="folio"
-                readOnly={!secretaria}
                 value={formData.folio}
                 onChange={handleChange}
                 min={1}
                 max={2147483647}
                 step={1}
                 required
-                className={fieldClass + " read-only:bg-gray-100"}
+                className={fieldClass}
               />
             </div>
             <div className="min-w-0">
