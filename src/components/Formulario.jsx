@@ -355,7 +355,7 @@ const Formulario = () => {
                 placeholder="Seleccionar o buscar comunidad"
                 noOptionsMessage={() => "No se encontraron comunidades"}
                 isSearchable
-                required
+                //required
                 className="w-full text-base"
                 styles={selectStyles}
               />

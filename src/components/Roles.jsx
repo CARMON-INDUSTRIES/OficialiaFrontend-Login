@@ -15,6 +15,9 @@ import RegisterModal from "../components/RegisterModal"; // Asegúrate de que la
 import axios from "axios";
 import Swal from "sweetalert2";
 
+const protectedUserId = "417493d5-22e7-4f57-97a6-c3ed43964dad";
+const isProtectedUser = (id) => id?.toLowerCase() === protectedUserId;
+
 const roleLabels = { Admin: "Administrador", SuperAdmin: "Superadministrador", User: "Usuario" };
 
 const Roles = () => {
@@ -88,6 +91,7 @@ const Roles = () => {
   }, []); // Se ejecuta solo una vez cuando el componente se monta
 
   const deleteUser = async (userId) => {
+    if (isProtectedUser(userId)) return;
     try {
       // Mostrar SweetAlert de confirmación antes de eliminar
       const result = await Swal.fire({
@@ -103,7 +107,8 @@ const Roles = () => {
       if (result.isConfirmed) {
         // Realizar la solicitud de eliminación
         await axios.delete(
-          `${apiBase}/Cuentas/EliminarUsuario/${userId}`
+          `${apiBase}/Cuentas/EliminarUsuario/${userId}`,
+          { headers: { Authorization: "Bearer " + localStorage.getItem("token") } }
         );
 
         // Eliminar el usuario de los estados
@@ -124,7 +129,7 @@ const Roles = () => {
       // Mostrar SweetAlert de error si ocurre un problema
       Swal.fire({
         title: "¡Error!",
-        text: "Ha ocurrido un error al eliminar el usuario. Intenta nuevamente.",
+        text: error.response?.data?.mensaje || "No se pudo eliminar el usuario. Verifica tu sesión e inténtalo de nuevo.",
         icon: "error",
         confirmButtonColor: "#691B31",
         confirmButtonText: "Cerrar",
@@ -275,7 +280,10 @@ const Roles = () => {
                       </button>
 
                       <button
-                        className="bg-red-500 text-white px-3 py-1 rounded flex items-center gap-2 hover:underline transition duration-200 transform hover:scale-105 focus:ring-2"
+                        className="bg-red-500 text-white px-3 py-1 rounded flex items-center gap-2 hover:underline transition duration-200 transform hover:scale-105 focus:ring-2 disabled:opacity-40 disabled:cursor-not-allowed disabled:transform-none"
+                        disabled={isProtectedUser(user.id)}
+                        title={isProtectedUser(user.id) ? "Cuenta de Ramón protegida" : "Eliminar usuario"}
+                        aria-label={"Eliminar a " + user.userName}
                         onClick={() => deleteUser(user.id)}
                       >
                         <FaTrash />

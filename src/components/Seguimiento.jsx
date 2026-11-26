@@ -15,6 +15,22 @@ function dateTime(value) {
   });
 }
 
+function StatusBadge({ status }) {
+  const normalized = (status || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+  const colors = {
+    registrado: "bg-slate-100 text-slate-800",
+    entregado: "bg-blue-100 text-blue-800",
+    leido: "bg-amber-100 text-amber-900",
+    "en proceso": "bg-orange-100 text-orange-900",
+    finalizado: "bg-green-100 text-green-800",
+  };
+  return (
+    <span className={"inline-block rounded-md px-3 py-1 font-semibold " + (colors[normalized] || "bg-slate-100 text-slate-800")}>
+      {status || "Sin estado"}
+    </span>
+  );
+}
+
 function Attachment({ url, children }) {
   if (!/^https?:\/\//i.test(url ?? "")) return <span>Sin documento adjunto</span>;
   return <a className="municipal-secondary inline-block" href={url}
@@ -67,7 +83,7 @@ export default function Seguimiento() {
   const text = query.trim().toLowerCase();
   const filtered = records.filter((record) => [
     record.folio, record.asunto, record.destinatario, record.areaDescripcion,
-    record.comunidadDescripcion, record.statusDescripcion,
+    record.comunidadDescripcion, record.statusDescripcion, record.mensajeRespuesta,
   ].some((value) => String(value ?? "").toLowerCase().includes(text)));
 
   return (
@@ -92,22 +108,31 @@ export default function Seguimiento() {
         <div className="municipal-table" tabIndex={0} aria-label="Seguimiento de oficios">
           <table className="w-full text-left">
             <thead><tr>
-              {["Folio", "Fecha de envío", "Asunto", "Dirección asignada", "Cambios registrados", "Respuesta", "Documentos", "Detalle"].map((label) => <th key={label} className="px-4 py-3">{label}</th>)}
+              {["Folio", "Fecha de envío", "Asunto", "Dirección asignada", "Estado", "Cambios registrados", "Respuesta", "Documentos", "Detalle"].map((label) => <th key={label} className="px-4 py-3">{label}</th>)}
             </tr></thead>
             <tbody className="divide-y">
-              {!filtered.length && <tr><td colSpan={8} className="p-6 text-center">No hay oficios para mostrar.</td></tr>}
+              {!filtered.length && <tr><td colSpan={9} className="p-6 text-center">No hay oficios para mostrar.</td></tr>}
               {filtered.map((record) => (
                 <tr key={record.id}>
                   <td className="px-4 py-3">{record.folio}</td>
                   <td className="px-4 py-3">{dateTime(record.fechaEnvio)}</td>
                   <td className="px-4 py-3">{record.asunto}</td>
                   <td className="px-4 py-3">{record.areaDescripcion || "Sin dirección asignada"}</td>
-                  <td className="px-4 py-3"><p className="font-semibold">{record.statusDescripcion || "Sin estado"}</p>
-                    <p className="mt-1 text-sm">{record.fechaCambioEstado
+                  <td className="px-4 py-3"><StatusBadge status={record.statusDescripcion} /></td>
+                  <td className="px-4 py-3"><p className="text-sm">{record.fechaCambioEstado
                       ? "Último cambio: " + dateTime(record.fechaCambioEstado)
                       : "Sin cambios de estado registrados"}</p>
                   </td>
-                  <td className="px-4 py-3">{record.respuestaCorrecta ? "Con respuesta" : "Pendiente"}</td>
+                  <td className="min-w-64 max-w-md px-4 py-3">
+                    {record.respuestaCorrecta ? (
+                      <div className="space-y-2">
+                        <p className="rounded-md bg-[#691B31] p-3 whitespace-pre-wrap break-words text-white">{record.mensajeRespuesta || "Respuesta registrada sin mensaje"}</p>
+                        {record.documentoRespuesta && (
+                          <Attachment url={record.documentoRespuesta}>Ver documento de respuesta</Attachment>
+                        )}
+                      </div>
+                    ) : <p className="font-semibold text-red-700 dark:text-red-400">Sin respuesta registrada</p>}
+                  </td>
                   <td className="px-4 py-3">
                     {record.documento ? "Oficio adjunto" : "Sin oficio adjunto"}
                     {record.documentoRespuesta && " · Respuesta adjunta"}
@@ -141,15 +166,15 @@ export default function Seguimiento() {
           </OficioSection>
           <OficioSection title="Destino y estado">
             <div><p className="font-semibold">Dirección asignada</p><p>{selected.areaDescripcion || "Sin dirección asignada"}</p></div>
-            <div><p className="font-semibold">Estado actual</p><p>{selected.statusDescripcion || "Sin estado"}</p></div>
+            <div><p className="font-semibold">Estado actual</p><p><StatusBadge status={selected.statusDescripcion} /></p></div>
             <p className="text-sm sm:col-span-2">Último cambio de estado: {selected.fechaCambioEstado ? dateTime(selected.fechaCambioEstado) : "Sin cambios registrados"}</p>
             <p className="text-sm sm:col-span-2">La dirección corresponde a la asignación registrada. La confirmación de lectura aún no se registra.</p>
           </OficioSection>
           <OficioSection title="Respuesta">
             <div className="space-y-3 sm:col-span-2">
-              <p>{selected.respuestaCorrecta ? "Respuesta registrada" : "Sin respuesta registrada"}</p>
+              <p className={selected.respuestaCorrecta ? "rounded-md bg-[#691B31] p-3 text-white" : "font-semibold text-red-700 dark:text-red-400"}>{selected.respuestaCorrecta ? "Respuesta registrada" : "Sin respuesta registrada"}</p>
               {selected.respuestaCorrecta && <>
-                <p className="whitespace-pre-wrap break-words">{selected.mensajeRespuesta || "Sin mensaje"}</p>
+                <p className="rounded-md bg-[#691B31] p-3 whitespace-pre-wrap break-words text-white">{selected.mensajeRespuesta || "Sin mensaje"}</p>
                 <Attachment url={selected.documentoRespuesta}>Abrir documento de respuesta</Attachment>
               </>}
             </div>
