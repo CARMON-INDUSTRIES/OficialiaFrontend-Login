@@ -74,6 +74,8 @@ export default function Buzon() {
           .map((item) => ({
             id: item.id,
             folio: item.folio,
+            creadorNombre: item.creadorNombre,
+            creadorArea: item.creadorArea,
             remitente: item.remitente,
             dependencia: item.dependencia,
             cargoRemitente: item.cargoRemitente,

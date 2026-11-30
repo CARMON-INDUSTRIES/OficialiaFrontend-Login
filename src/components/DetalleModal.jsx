@@ -77,6 +77,8 @@ export default function DetalleModal({ selectedRecord: record, closeModal }) {
       </OficioSection>
       <OficioSection title="Datos de registro">
         <dl className="col-span-full grid gap-4 sm:grid-cols-2">
+          <Detail label="Creador" value={record.creadorNombre} />
+          <Detail label="Área del creador" value={record.creadorArea} />
           <Detail label="Fecha de registro" value={formatDate(record.fecha)} />
           <Detail label="Comunidad" value={record.comunidadDescripcion} />
           <Detail label="Área de destino" value={record.areaDescripcion} />
