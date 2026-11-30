@@ -83,7 +83,7 @@ export default function Seguimiento() {
   const text = query.trim().toLowerCase();
   const filtered = records.filter((record) => [
     record.folio, record.asunto, record.destinatario, record.areaDescripcion,
-    record.comunidadDescripcion, record.statusDescripcion, record.mensajeRespuesta,
+    record.comunidadDescripcion, record.statusDescripcion, record.mensajeRespuesta, record.creadorNombre, record.creadorArea,
   ].some((value) => String(value ?? "").toLowerCase().includes(text)));
 
   return (
@@ -108,15 +108,17 @@ export default function Seguimiento() {
         <div className="municipal-table" tabIndex={0} aria-label="Seguimiento de oficios">
           <table className="w-full text-left">
             <thead><tr>
-              {["Folio", "Fecha de envío", "Asunto", "Dirección asignada", "Estado", "Cambios registrados", "Respuesta", "Documentos", "Detalle"].map((label) => <th key={label} className="px-4 py-3">{label}</th>)}
+              {["Folio", "Fecha de envío", "Asunto", "Creado por", "Área del creador", "Dirección asignada", "Estado", "Cambios registrados", "Respuesta", "Documentos", "Detalle"].map((label) => <th key={label} className="px-4 py-3">{label}</th>)}
             </tr></thead>
             <tbody className="divide-y">
-              {!filtered.length && <tr><td colSpan={9} className="p-6 text-center">No hay oficios para mostrar.</td></tr>}
+              {!filtered.length && <tr><td colSpan={11} className="p-6 text-center">No hay oficios para mostrar.</td></tr>}
               {filtered.map((record) => (
                 <tr key={record.id}>
                   <td className="px-4 py-3">{record.folio}</td>
                   <td className="px-4 py-3">{dateTime(record.fechaEnvio)}</td>
                   <td className="px-4 py-3">{record.asunto}</td>
+                  <td className="px-4 py-3">{record.creadorNombre || "Sin información"}</td>
+                  <td className="px-4 py-3">{record.creadorArea || "Sin información"}</td>
                   <td className="px-4 py-3">{record.areaDescripcion || "Sin dirección asignada"}</td>
                   <td className="px-4 py-3"><StatusBadge status={record.statusDescripcion} /></td>
                   <td className="px-4 py-3"><p className="text-sm">{record.fechaCambioEstado
@@ -155,6 +157,7 @@ export default function Seguimiento() {
             {[
               ["Folio", selected.folio], ["Fecha de registro", date(selected.fecha)],
               ["Fecha de envío", dateTime(selected.fechaEnvio)],
+              ["Creado por", selected.creadorNombre], ["Área del creador", selected.creadorArea],
               ["Tipo de documento", selected.tipoDocumento], ["Calle", selected.calle], ["Teléfono", selected.telefono],
               ...(!secretaria ? [["Remitente", selected.remitente], ["Cargo del remitente", selected.cargoRemitente], ["Cargo del destinatario", selected.cargoDestinatario]] : []),
               ["Dependencia", selected.dependencia], ["Destinatario", selected.destinatario],

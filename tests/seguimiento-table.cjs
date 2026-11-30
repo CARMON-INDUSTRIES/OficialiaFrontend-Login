@@ -5,6 +5,7 @@ const { renderToStaticMarkup } = require("react-dom/server");
 const { transformSync } = require("next/dist/build/swc");
 
 const record = {
+  creadorNombre: "usuario_prueba", creadorArea: "Sistemas",
   id: 1, folio: 120, statusDescripcion: "En proceso", fechaCambioEstado: "2026-11-26T12:00:00Z",
   respuestaCorrecta: 3, mensajeRespuesta: "Se recibió la documentación completa.",
   documentoRespuesta: "https://example.com/respuesta.pdf",
@@ -30,6 +31,8 @@ for (const response of [true, false]) {
   assert.match(html, />Estado<\/th>/);
   assert.match(html, />Respuesta<\/th>/);
   assert.match(html, /En proceso/);
+  assert(html.includes(record.creadorNombre));
+  assert(html.includes(record.creadorArea));
   assert.match(html, /Último cambio/);
   assert.equal(html.includes(record.mensajeRespuesta), response);
   assert.equal(html.includes(record.documentoRespuesta), response);
