@@ -74,20 +74,20 @@ export default function ModalEditar({
       <form id="editar-oficio" onSubmit={handleEditSubmit}>
         {canEditIdentification && (
           <OficioSection title="Identificación del oficio">
-            {input("folio", "Folio", { readOnly: true })}
+            {input("folio", "Folio", { required: true })}
             {input("dependencia", "Dependencia")}
             {!secretaria && <>
-              {input("remitente", "Remitente", { required: true })}
+              {input("remitente", "Remitente", { required: false })}
               {input("cargoRemitente", "Cargo del remitente")}
               {input("cargoDestinatario", "Cargo del destinatario")}
             </>}
-            {input("destinatario", "Destinatario", { required: true })}
+            {input("destinatario", "Destinatario", { required: false })}
             {secretaria && <>
             {input("tipoDocumento", "Tipo de documento", { maxLength: 100 })}
             {input("calle", "Calle", { maxLength: 250 })}
             {input("telefono", "Teléfono", { type: "tel", maxLength: 50 })}
             </>}
-            {input("asunto", "Asunto", { wide: true, required: true })}
+            {input("asunto", "Asunto", { wide: true, required: false })}
           </OficioSection>
         )}
         <OficioSection title="Datos de registro">
